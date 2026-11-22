@@ -9,6 +9,7 @@ import TranslationWarning from "@/components/TranslationWarning";
 import PublisherTrustBlock from "@/components/editorial/PublisherTrustBlock";
 import { BASE_URL } from "@/lib/config";
 import { buildLocalizedPublicPath, isLang } from "@/lib/i18n/routing";
+import { buildRecipeJsonLd, getRecipeStructuredSteps } from "@/lib/recipeStructuredData";
 import { dictionaries, type Lang } from "@/i18n";
 import { trackEvent } from "@/lib/analytics/client";
 import {
@@ -18,7 +19,6 @@ import {
   loadRecipeBySlug,
   loadRecipeRaccoonStickerUrls,
   type Recipe,
-  type RecipeStep,
 } from "@/lib/recipes";
 
 type Props = {
@@ -96,27 +96,6 @@ const RECIPE_UI: Record<Lang, {
   },
 };
 
-function getIsoDuration(value: string | null) {
-  if (!value) {
-    return undefined;
-  }
-
-  const minutes = value.match(/(\d+)\s*(?:мин|minutes?|דק)/i)?.[1];
-  if (!minutes) {
-    return undefined;
-  }
-
-  return `PT${minutes}M`;
-}
-
-function getStepText(step: RecipeStep | string) {
-  return typeof step === "string" ? step : step.text || "";
-}
-
-function getStepOrder(step: RecipeStep | string, index: number) {
-  return typeof step === "string" || !step.order ? index + 1 : step.order;
-}
-
 function RecipeInfoPill({ label, value }: { label: string; value: string | null }) {
   if (!value) {
     return null;
@@ -171,7 +150,7 @@ export default function RaccoonRecipePage({
   const seoDescription = recipe.description || dict.seo.raccoons.index.description;
   const recipePath = `/raccoons/kitchen/${recipe.slug}`;
   const canonicalUrl = `${BASE_URL}${buildLocalizedPublicPath(recipePath, lang)}`;
-  const steps = (recipe.cooking_steps || []).filter((step) => getStepText(step).trim());
+  const steps = getRecipeStructuredSteps(recipe.cooking_steps, lang, canonicalUrl);
   const completionMarkerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -275,36 +254,11 @@ export default function RaccoonRecipePage({
     };
   }, [lang, recipe.slug, recipe.title, steps.length]);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Recipe",
-    "@id": `${canonicalUrl}#recipe`,
-    mainEntityOfPage: canonicalUrl,
-    url: canonicalUrl,
-    name: recipe.title,
-    description: seoDescription,
-    image: recipe.image_url ? [recipe.image_url] : undefined,
-    author: {
-      "@type": "Organization",
-      name: "LapLapLa",
-      url: BASE_URL,
-    },
-    datePublished: recipe.publish_date || undefined,
-    keywords: recipe.hashtags?.map((tag) => tag.replace(/^#/, "")).join(", ") || undefined,
-    inLanguage: lang,
-    recipeCuisine: recipe.country || undefined,
-    totalTime: getIsoDuration(recipe.cooking_time),
-    recipeIngredient: recipe.ingredients || undefined,
-    recipeInstructions: steps.map((step, index) => ({
-      "@type": "HowToStep",
-      position: getStepOrder(step, index),
-      text: getStepText(step),
-    })),
-  };
+  const jsonLd = buildRecipeJsonLd({ recipe, canonicalUrl, seoDescription, lang, steps });
 
   return (
     <>
-      <SEO title={seoTitle} description={seoDescription} path={recipePath} type="article" jsonLd={jsonLd} />
+      <SEO title={seoTitle} description={seoDescription} path={recipePath} type="article" lang={lang} jsonLd={jsonLd} />
       <main
         className="raccoon-recipe-page"
         dir={lang === "he" ? "rtl" : "ltr"}
@@ -363,9 +317,9 @@ export default function RaccoonRecipePage({
             <section className="recipe-panel recipe-steps-panel">
               <h2>{ui.steps}</h2>
               <ol className="recipe-step-list">
-                {steps.map((step, index) => (
-                  <li key={`${getStepOrder(step, index)}-${getStepText(step)}`}>
-                    <span>{getStepText(step)}</span>
+                {steps.map((step) => (
+                  <li id={step.id} key={step.id}>
+                    <span>{step.text}</span>
                   </li>
                 ))}
               </ol>
