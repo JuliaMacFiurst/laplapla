@@ -71,7 +71,7 @@ function BookReaderBottomNavigation({
 
   return (
     <nav className="book-seo-navigation" aria-label="Book navigation">
-      {previousBook ? (
+      {previousBook && getBookPathSlug(previousBook) ? (
         <Link
           href={buildLocalizedPublicPath(`/books/${getBookPathSlug(previousBook)}`, lang)}
           className="book-reader-nav-button book-reader-nav-button-secondary book-reader-nav-button-prev"
@@ -87,7 +87,7 @@ function BookReaderBottomNavigation({
       ) : (
         <span aria-hidden="true" className="book-reader-nav-spacer" />
       )}
-      {nextBook ? (
+      {nextBook && getBookPathSlug(nextBook) ? (
         <Link
           href={buildLocalizedPublicPath(`/books/${getBookPathSlug(nextBook)}`, lang)}
           className="book-reader-nav-button book-reader-nav-button-secondary book-reader-nav-button-next"

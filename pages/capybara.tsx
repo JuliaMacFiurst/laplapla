@@ -367,6 +367,9 @@ export default function CapybaraPage({ lang }: { lang: Lang }) {
 
     const nextMode = explanationModes.find((candidate) => String(candidate.id) === String(modeId));
     const nextMaskedPath = nextMode ? buildBookModeHref(book, nextMode) : bookPath;
+    if (!nextMaskedPath) {
+      return;
+    }
     const localizedMaskedPath = buildLocalizedHref(nextMaskedPath, currentLang);
 
     if (
@@ -512,7 +515,10 @@ export default function CapybaraPage({ lang }: { lang: Lang }) {
       setSearchResults(null);
       setSearchMessage(null);
       setInputValue("");
-      await router.push(buildLocalizedHref(buildBookHref(book), currentLang), undefined, { locale: currentLang });
+      const href = buildBookHref(book);
+      if (href) {
+        await router.push(buildLocalizedHref(href, currentLang), undefined, { locale: currentLang });
+      }
       return;
     }
 

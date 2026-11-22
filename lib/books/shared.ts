@@ -1,14 +1,31 @@
 import type { Lang } from "@/i18n";
 import type { Book, ExplanationMode } from "@/types/types";
 
+const decodeBookRouteValue = (value: unknown) => {
+  try {
+    return decodeURIComponent(String(value ?? ""));
+  } catch {
+    return "";
+  }
+};
+
 const normalizeBookSlug = (value: unknown) =>
-  decodeURIComponent(String(value ?? ""))
+  decodeBookRouteValue(value)
     .trim()
     .toLowerCase()
     .replace(/[_\s]+/g, "-")
     .replace(/[^\p{L}\p{N}-]+/gu, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
+
+const getValidBookPathSegment = (value: unknown) => {
+  const pathSlug = normalizeBookSlug(value);
+  return pathSlug === "null" || pathSlug === "undefined" ? "" : pathSlug;
+};
+
+export function getBookPathSlug(book: Book) {
+  return getValidBookPathSegment(book.slug) || getValidBookPathSegment(book.id);
+}
 
 const getModeLabel = (mode: ExplanationMode) =>
   String(mode.slug || mode.title || mode.name || mode.id);
@@ -75,10 +92,6 @@ const normalizeModeKey = (value: unknown) => {
   return MODE_ALIASES[normalized] || normalized;
 };
 
-export function getBookPathSlug(book: Book) {
-  return normalizeBookSlug(book.slug || book.id);
-}
-
 export function getExplanationModeSegment(mode: ExplanationMode) {
   return normalizeBookSlug(getModeLabel(mode));
 }
@@ -93,11 +106,14 @@ export function getLocalizedExplanationModeLabel(mode: ExplanationMode, lang: La
 }
 
 export function buildBookHref(book: Book) {
-  return `/books/${getBookPathSlug(book)}`;
+  const pathSlug = getBookPathSlug(book);
+  return pathSlug ? `/books/${pathSlug}` : null;
 }
 
 export function buildBookModeHref(book: Book, mode: ExplanationMode) {
-  return `${buildBookHref(book)}/${getExplanationModeSegment(mode)}`;
+  const bookHref = buildBookHref(book);
+  const modeSegment = getExplanationModeSegment(mode);
+  return bookHref && modeSegment ? `${bookHref}/${modeSegment}` : null;
 }
 
 export function findExplanationModeBySegment(

@@ -322,6 +322,9 @@ export default function StandaloneBookScreenPages({
     closeCurrentBookQuiz();
     const mode = explanationModes.find((item) => String(item.id) === String(modeId));
     const nextHref = mode ? buildBookModeHref(activeBook, mode) : buildBookHref(activeBook);
+    if (!nextHref) {
+      return;
+    }
     window.location.assign(buildLocalizedHref(nextHref, lang));
   };
 
@@ -413,7 +416,10 @@ export default function StandaloneBookScreenPages({
     setIsSettingsOpen(false);
     resetSearchState();
     setInputValue("");
-    void router.push(buildLocalizedHref(buildBookHref(nextBook), lang), undefined, { locale: lang });
+    const href = buildBookHref(nextBook);
+    if (href) {
+      void router.push(buildLocalizedHref(href, lang), undefined, { locale: lang });
+    }
   };
 
   const handleSwitchLanguage = async (nextLang: Lang) => {

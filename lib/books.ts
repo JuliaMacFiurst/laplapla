@@ -8,14 +8,36 @@ import { devLog } from "@/utils/devLog";
 import type { Lang } from "@/i18n";
 import type { Book, ExplanationMode } from "@/types/types";
 
+const decodeBookRouteValue = (value: unknown) => {
+  try {
+    return decodeURIComponent(String(value ?? ""));
+  } catch {
+    return "";
+  }
+};
+
 const normalizeBookSlug = (value: unknown) =>
-  decodeURIComponent(String(value ?? ""))
+  decodeBookRouteValue(value)
     .trim()
     .toLowerCase()
     .replace(/[_\s]+/g, "-")
     .replace(/[^\p{L}\p{N}-]+/gu, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const isBookRouteSlug = (value: unknown): value is string => {
+  if (typeof value !== "string") {
+    return false;
+  }
+
+  const normalized = value.trim().toLowerCase();
+  return Boolean(normalized) && normalized !== "null" && normalized !== "undefined";
+};
+
+export const isUuid = (value: unknown): value is string =>
+  typeof value === "string" && UUID_PATTERN.test(value.trim());
 
 const stripLeadingArticle = (value: unknown) =>
   normalizeBookSlug(value).replace(/^(the|a|an)-/, "");
@@ -58,7 +80,7 @@ const CYRILLIC_TO_LATIN: Record<string, string> = {
 
 const transliterateRussianSlug = (value: unknown) =>
   normalizeBookSlug(
-    Array.from(decodeURIComponent(String(value ?? "")).trim().toLowerCase())
+    Array.from(decodeBookRouteValue(value).trim().toLowerCase())
       .map((char) => CYRILLIC_TO_LATIN[char] ?? char)
       .join(""),
   );
@@ -184,7 +206,7 @@ export async function translateBooksForLang(books: Book[], lang: Lang): Promise<
 }
 
 export async function findBookBySlug(rawSlug: string, lang: Lang = "ru"): Promise<Book | null> {
-  const slug = decodeURIComponent(rawSlug).trim();
+  const slug = decodeBookRouteValue(rawSlug).trim();
   const normalizedSlug = normalizeBookSlug(slug);
   if (process.env.NODE_ENV === "development") {
     devLog("[BOOK] slug lookup start:", {
@@ -195,7 +217,7 @@ export async function findBookBySlug(rawSlug: string, lang: Lang = "ru"): Promis
     });
   }
 
-  if (!slug) {
+  if (!isBookRouteSlug(slug)) {
     if (process.env.NODE_ENV === "development") {
       devLog("[BOOK] slug result:", undefined);
     }
@@ -208,7 +230,11 @@ export async function findBookBySlug(rawSlug: string, lang: Lang = "ru"): Promis
     .eq("slug", slug)
     .maybeSingle();
 
-  if (!exactSlugError && exactSlugMatch) {
+  if (exactSlugError) {
+    throw exactSlugError;
+  }
+
+  if (exactSlugMatch) {
     if (process.env.NODE_ENV === "development") {
       devLog("[BOOK] exact slug match:", {
         slug,
@@ -219,24 +245,26 @@ export async function findBookBySlug(rawSlug: string, lang: Lang = "ru"): Promis
     return translateBookForLang(exactSlugMatch as Book, lang);
   }
 
-  const { data: exactIdMatch, error: exactIdError } = await supabase
-    .from("books")
-    .select("*")
-    .eq("id", slug)
-    .maybeSingle();
+  if (isUuid(slug)) {
+    const { data: exactIdMatch, error: exactIdError } = await supabase
+      .from("books")
+      .select("*")
+      .eq("id", slug)
+      .maybeSingle();
 
-  if (exactIdError) {
-    throw exactIdError;
-  }
+    if (exactIdError) {
+      throw exactIdError;
+    }
 
-  if (process.env.NODE_ENV === "development") {
-    devLog("[BOOK] exact id match:", {
-      slug,
-      bookId: exactIdMatch?.id ?? null,
-    });
-  }
-  if (exactIdMatch) {
-    return translateBookForLang(exactIdMatch as Book, lang);
+    if (process.env.NODE_ENV === "development") {
+      devLog("[BOOK] exact id match:", {
+        slug,
+        bookId: exactIdMatch?.id ?? null,
+      });
+    }
+    if (exactIdMatch) {
+      return translateBookForLang(exactIdMatch as Book, lang);
+    }
   }
 
   const translationLookupLanguages = Array.from(new Set([lang, "en", "he", "ru"].filter(Boolean)));
@@ -296,7 +324,7 @@ export async function findBookBySlug(rawSlug: string, lang: Lang = "ru"): Promis
     });
   }
 
-  if (matchedTranslation?.content_id) {
+  if (isUuid(matchedTranslation?.content_id)) {
     const { data: translatedIdMatch, error: translatedIdError } = await supabase
       .from("books")
       .select("*")

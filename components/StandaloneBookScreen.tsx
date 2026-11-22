@@ -58,6 +58,9 @@ export default function StandaloneBookScreen({
     closeCurrentBookQuiz();
     const mode = explanationModes.find((item) => String(item.id) === String(modeId));
     const nextHref = mode ? buildBookModeHref(book, mode) : buildBookHref(book);
+    if (!nextHref) {
+      return;
+    }
     void router.push(buildLocalizedPublicPath(nextHref, lang));
   };
 

@@ -110,6 +110,9 @@ export default function BookFeed({
         ? targetMode
         : modes.find((mode) => String(mode.id) === String(targetMode));
     const href = resolvedMode ? buildBookModeHref(targetBook, resolvedMode) : buildBookHref(targetBook);
+    if (!href) {
+      return;
+    }
     await router.push(href, undefined, { locale: lang });
   }, [lang, modes, router]);
 
