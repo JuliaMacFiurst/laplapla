@@ -144,3 +144,8 @@ export async function searchUnifiedMemes(params: UnifiedMemeSearchParams): Promi
     hasMore: persisted.length > resultEnd,
   };
 }
+
+/** Internal-only entry point. The persistence policy cannot be supplied by a browser request. */
+export function searchUnifiedMemesReadOnly(params: Omit<UnifiedMemeSearchParams, "persist">) {
+  return searchUnifiedMemes({ ...params, persist: false });
+}
