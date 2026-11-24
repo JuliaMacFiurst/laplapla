@@ -64,6 +64,14 @@ describe("LapLapLa Library", () => {
     expect(normalizeLibraryItem({ ...baseRow, status: "draft", is_published: false }, "en")).toBeNull();
   });
 
+  it("renders the matching localized export for a Creative Studio image and keeps legacy images", () => {
+    const imageRow: LibraryRow = { ...baseRow, content_type: "image", status: "exported", media: { url: "https://media.example.com/ru.webp", mimeType: "image/webp" }, cover_image_url: "https://media.example.com/ru.webp", exported_image_urls: { "ru-01": "https://media.example.com/ru.webp", "en-01": "https://media.example.com/en.webp", "he-01": "https://media.example.com/he.webp" } };
+    expect(item(imageRow, "en").mediaUrl).toBe("https://media.example.com/en.webp");
+    expect(item(imageRow, "he").previewUrl).toBe("https://media.example.com/he.webp");
+    expect(buildLibrarySitemapEntries([imageRow])[0].eligibleLangs).toEqual(["ru", "en", "he"]);
+    expect(item({ ...imageRow, exported_image_urls: {} }, "en").mediaUrl).toBe("https://media.example.com/ru.webp");
+  });
+
   it("renders mixed cards, video detail and Hebrew RTL", () => {
     const video = item();
     const story = item(storyRow, "en");

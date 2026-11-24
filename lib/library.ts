@@ -125,16 +125,17 @@ export function normalizeLibraryItem(
   const title = localizedText(row.title, locale, humanizeSlug(row.slug));
   const description = localizedText(row.description, locale, defaultDescription(title, locale));
   const media = localizedMedia(row.media, locale);
-  const mediaUrl = typeof media.url === "string" && media.url.trim() ? media.url.trim() : null;
+  const rawMediaUrl = typeof media.url === "string" && media.url.trim() ? media.url.trim() : null;
   const posterUrl = typeof media.posterUrl === "string" && media.posterUrl.trim() ? media.posterUrl.trim() : null;
   const mediaMimeType = typeof media.mimeType === "string" && media.mimeType.trim() ? media.mimeType.trim() : null;
   const { pageUrls } = getLocalizedBedtimeStoryPages(row.exported_image_urls, locale, {
     slides: row.slides,
     cover_image_url: row.cover_image_url,
   });
+  const mediaUrl = contentType === "image" && pageUrls[0] ? pageUrls[0] : rawMediaUrl;
   const previewUrl = contentType === "slideshow"
     ? getBedtimeStoryPreviewUrl(pageUrls[0], row.cover_image_url, locale)
-    : posterUrl || row.cover_image_url || (contentType === "image" ? mediaUrl : "") || "";
+    : contentType === "image" ? mediaUrl || row.cover_image_url || "" : posterUrl || row.cover_image_url || "";
 
   if (!previewUrl || (contentType === "slideshow" && pageUrls.length === 0) || (contentType !== "slideshow" && !mediaUrl)) {
     return null;
@@ -220,8 +221,10 @@ export function buildLibrarySitemapEntries(rows: LibraryRow[]) {
     const title = isRecord(row.title) ? row.title : {};
     const media = isRecord(row.media) ? row.media : {};
     const exported = isRecord(row.exported_image_urls) ? row.exported_image_urls : {};
+    const localizedImage = type === "image" && LANGS.some((lang) => typeof exported[`${lang}-01`] === "string");
     const eligibleLangs = LANGS.filter((lang) => {
       if (type === "slideshow") return typeof exported[`${lang}-01`] === "string";
+      if (localizedImage) return typeof title[lang] === "string" && typeof exported[`${lang}-01`] === "string";
       const localized = isRecord(media[lang]) ? media[lang] as Record<string, unknown> : media;
       return typeof title[lang] === "string" && typeof localized.url === "string";
     });
