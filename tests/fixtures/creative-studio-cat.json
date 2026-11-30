@@ -1,0 +1,54 @@
+{
+  "id": "f3603626-ca79-43a7-bffa-0c3ec22ad56b",
+  "slug": "diy-chubby-cat-with-sausages",
+  "content_type": "image",
+  "status": "exported",
+  "is_published": true,
+  "media": {
+    "url": "https://media.laplapla.com/bedtime_story/diy-chubby-cat-with-sausages/creative-publication/f3603626-ca79-43a7-bffa-0c3ec22ad56b/1/ru/c505ce8d-9cd7-4fb0-b170-c21298114f08.webp",
+    "mimeType": "image/webp",
+    "posterUrl": ""
+  },
+  "exported_image_urls": {
+    "en-01": "https://media.laplapla.com/bedtime_story/diy-chubby-cat-with-sausages/creative-publication/f3603626-ca79-43a7-bffa-0c3ec22ad56b/1/en/cbddcecc-cb61-48e4-9aef-66776c7009f2.webp",
+    "he-01": "https://media.laplapla.com/bedtime_story/diy-chubby-cat-with-sausages/creative-publication/f3603626-ca79-43a7-bffa-0c3ec22ad56b/1/he/97dadce9-9814-4668-9c92-ec1dcdf653dc.webp",
+    "ru-01": "https://media.laplapla.com/bedtime_story/diy-chubby-cat-with-sausages/creative-publication/f3603626-ca79-43a7-bffa-0c3ec22ad56b/1/ru/c505ce8d-9cd7-4fb0-b170-c21298114f08.webp"
+  },
+  "cover_image_url": "https://media.laplapla.com/bedtime_story/diy-chubby-cat-with-sausages/creative-publication/f3603626-ca79-43a7-bffa-0c3ec22ad56b/1/ru/c505ce8d-9cd7-4fb0-b170-c21298114f08.webp",
+  "title": {
+    "en": "DIY Chubby Cat with Sausages",
+    "he": "חתול שמנמן עם נקניקיות – יצירה בעבודת יד",
+    "ru": "Толстый кот с сосисками своими руками"
+  },
+  "description": {
+    "en": "Make an adorable chubby cat with sausages using aluminum foil, cotton wool, and PVA glue! This step-by-step craft tutorial shows you how to build the base, shape the paws and tail, add volume, and decorate your cat. A fun and creative hands-on activity for kids and the whole family.",
+    "he": "בואו נכין חתול שמנמן ומצחיק עם נקניקיות בעזרת נייר אלומיניום, צמר גפן ודבק פלסטי! במדריך יצירה שלב אחר שלב נלמד איך להכין את בסיס הבובה, לעצב את הרגליים והזנב, להוסיף נפח ולקשט את החתול. פעילות יצירתית, מהנה ומלאת דמיון לילדים ולכל המשפחה.",
+    "ru": "Создай забавного толстого кота с сосисками из фольги, ваты и клея ПВА! В этом пошаговом мастер-классе ты узнаешь, как сделать основу игрушки, сформировать лапки и хвост, придать котику объём и украсить его. Простая и увлекательная творческая работа для детей и всей семьи."
+  },
+  "slides": [
+    {
+      "text": {
+        "en": "DIY Chubby Cat with Sausages",
+        "he": "חתול שמנמן עם נקניקיות – יצירה בעבודת יד",
+        "ru": "Толстый кот с сосисками своими руками"
+      },
+      "layers": [
+        {
+          "kind": "creative-publication-v1",
+          "mode": "B",
+          "texts": [],
+          "width": 1024,
+          "height": 1536,
+          "pageId": "b7afa910-e319-4ad9-9952-8504081c225c"
+        }
+      ],
+      "image_url": "https://media.laplapla.com/bedtime_story/diy-chubby-cat-with-sausages/creative-publication/f3603626-ca79-43a7-bffa-0c3ec22ad56b/1/ru/c505ce8d-9cd7-4fb0-b170-c21298114f08.webp",
+      "slide_number": 1,
+      "stamp_prompt": "",
+      "marker_prompt": "",
+      "illustration_prompt": ""
+    }
+  ],
+  "publish_date": "2026-11-30 15:31:14.951+00",
+  "created_at": "2026-11-30 15:27:35.649239+00"
+}

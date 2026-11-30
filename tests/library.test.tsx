@@ -2,6 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("@/lib/fonts", () => ({ resolveFontFamily: (value: string) => value }));
+
 vi.mock("next/router", () => ({ useRouter: () => ({ locale: "en", query: {}, push: vi.fn(), pathname: "/library" }) }));
 vi.mock("@/lib/analytics/client", () => ({ trackEvent: vi.fn() }));
 
@@ -120,5 +122,24 @@ describe("LapLapLa Library", () => {
     const detail = await legacyDetailRedirect({ locale: "en", params: { slug: "sand-story" } } as never);
     expect(index).toEqual({ redirect: { destination: "/he/library", permanent: true } });
     expect(detail).toEqual({ redirect: { destination: "/en/library/sand-story", permanent: true } });
+  });
+});
+
+describe('minimal Creative Studio publications', () => {
+  const imageRow:LibraryRow={...storyRow,content_type:'image'};
+  const typography = {fontFamily:'Nunito, Arial, sans-serif',fontPx:24,fontWeight:400,color:'#202020',lineHeight:1.2,letterSpacingPx:0,paddingPx:4,align:'start',direction:'ltr',flows:[{box:{x:0,y:0,width:1,height:1},lines:['Hello']} ]};
+  const page = {kind:'creative-publication-v1',pageId:'page-1',width:360,height:480,mode:'A',texts:[{box:{x:.1,y:.1,width:.8,height:.7},rotation:0,locales:{ru:{...typography,lines:undefined,flows:[{box:{x:0,y:0,width:1,height:1},lines:['Привет']}]},en:typography,he:{...typography,fontFamily:'Varela Round, Arial, sans-serif',direction:'rtl',flows:[{box:{x:0,y:0,width:1,height:1},lines:['שלום']}]}}}]};
+  // Public data must have only documented keys; no editor contract is exposed.
+  delete (page.texts[0].locales.ru as Record<string,unknown>).lines;
+  it('reads the public sidecar from existing slides and renders localized text including RTL', () => {
+    const row={...imageRow,slides:[{slide_number:1,layers:[page]}]};
+    const normalized=normalizeLibraryItem(row,'he')!;
+    expect(normalized.publicationPages).toHaveLength(1);
+    const html=renderToStaticMarkup(<LibraryExperience lang="he" items={[normalized]} selectedItem={normalized}/>);
+    expect(html).toContain('שלום');expect(html).toContain('direction:rtl');expect(html).not.toContain('sourceContent');
+  });
+  it('keeps legacy records unchanged and ignores invalid sidecars', () => {
+    expect(normalizeLibraryItem(imageRow,'en')!.publicationPages).toEqual([]);
+    expect(normalizeLibraryItem({...imageRow,slides:[{layers:[{...page,document:{}}]}]},'en')!.publicationPages).toEqual([]);
   });
 });

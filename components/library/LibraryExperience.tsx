@@ -1,3 +1,5 @@
+import { PublicationPage } from './PublicationPage';
+import { resolveFontFamily } from '@/lib/fonts';
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -29,14 +31,14 @@ function LibraryCard({ item, lang, priority = false }: { item: LibraryItem; lang
     <article className={`library-card library-card--${item.contentType}`}>
       <Link href={buildLocalizedPublicPath(buildLibraryItemPath(item.slug), lang)}>
         <span className="library-card-media">
-          <Image
+          {item.publicationPages?.[0]?<PublicationPage page={item.publicationPages[0]} locale={lang} imageUrl={item.previewUrl} fontFamily={resolveFontFamily}/>:<Image
             src={item.previewUrl}
             alt=""
             fill
             sizes="(max-width: 720px) 88vw, (max-width: 1100px) 44vw, 360px"
             priority={priority}
             unoptimized
-          />
+          />}
           <span className="library-card-type">{contentTypeLabel(item.contentType, ui)}</span>
           {item.contentType === "video" ? <span className="library-card-play" aria-hidden="true">▶</span> : null}
         </span>
@@ -97,7 +99,7 @@ function LibraryViewer({ item, lang }: { item: LibraryItem; lang: Lang }) {
   return (
     <section className="library-detail" aria-labelledby="library-item-title">
       <div className={`library-detail-player library-detail-player--${item.contentType}`}>
-        {item.contentType === "video" && item.mediaUrl ? (
+        {item.publicationPages?.[pageIndex] ? <><PublicationPage page={item.publicationPages[pageIndex]} locale={lang} imageUrl={item.contentType==='image'?item.mediaUrl!:item.pageUrls[pageIndex]} fontFamily={resolveFontFamily}/>{item.contentType==='slideshow'&&<div className="library-slideshow-controls"><button disabled={pageIndex===0} onClick={()=>setPageIndex(i=>i-1)} aria-label={ui.previous}>←</button><span>{counter}</span><button disabled={pageIndex>=item.publicationPages.length-1} onClick={()=>setPageIndex(i=>i+1)} aria-label={ui.next}>→</button></div>}</> : item.contentType === "video" && item.mediaUrl ? (
           <video
             src={item.mediaUrl}
             poster={item.previewUrl}
@@ -177,7 +179,7 @@ export default function LibraryExperience({ lang, items, selectedItem = null }: 
 
         {selectedItem ? (
           <>
-            <LibraryViewer item={selectedItem} lang={lang} />
+            <LibraryViewer key={selectedItem.publicationPages?.length?selectedItem.id:undefined} item={selectedItem} lang={lang} />
             <section className="library-next-steps" aria-labelledby="library-next-title">
               <h2 id="library-next-title">{ui.discoverNext}</h2>
               <div>
@@ -204,7 +206,7 @@ export default function LibraryExperience({ lang, items, selectedItem = null }: 
               </div>
               {items[0] ? (
                 <Link className="library-hero-feature" href={buildLocalizedPublicPath(buildLibraryItemPath(items[0].slug), lang)}>
-                  <Image src={items[0].previewUrl} alt="" fill sizes="(max-width: 720px) 92vw, 480px" priority unoptimized />
+                  {items[0].publicationPages?.[0] ? <PublicationPage page={items[0].publicationPages[0]} locale={lang} imageUrl={items[0].previewUrl} fontFamily={resolveFontFamily}/> : <Image src={items[0].previewUrl} alt="" fill sizes="(max-width: 720px) 92vw, 480px" priority unoptimized />}
                   <span>{contentTypeLabel(items[0].contentType, ui)} · {items[0].title}</span>
                 </Link>
               ) : null}

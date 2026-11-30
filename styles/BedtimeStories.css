@@ -325,7 +325,7 @@
 }
 
 .library-hero-feature img { object-fit: cover; }
-.library-hero-feature span {
+.library-hero-feature > span {
   position: absolute;
   inset-inline: 18px;
   bottom: 16px;
@@ -450,3 +450,7 @@
   .library-detail-player video { height: 68vh; }
   .library-detail-copy h1 { font-size: clamp(3.2rem, 17vw, 5rem); }
 }
+/* Minimal Creative Studio publication; legacy viewers keep their existing layout. */
+.library-detail-player:has([data-public-composition]){min-height:0;overflow:visible;background:transparent}
+.library-card-media:has([data-public-composition]){overflow:hidden}
+.library-card-media [data-public-composition]{max-height:100%}

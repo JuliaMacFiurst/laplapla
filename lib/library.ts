@@ -1,3 +1,4 @@
+import { isPublicPage, type PublicPage } from './creative-publication';
 import type { Lang } from "@/i18n";
 import { createServerSupabaseClient } from "@/lib/server/supabase";
 import {
@@ -24,6 +25,7 @@ export type LibraryItem = {
   mediaUrl: string | null;
   mediaMimeType: string | null;
   pageUrls: string[];
+  publicationPages?: PublicPage[];
   categories: LibraryCategory[];
   locale: Lang;
   publishedAt: string | null;
@@ -128,7 +130,8 @@ export function normalizeLibraryItem(
   const rawMediaUrl = typeof media.url === "string" && media.url.trim() ? media.url.trim() : null;
   const posterUrl = typeof media.posterUrl === "string" && media.posterUrl.trim() ? media.posterUrl.trim() : null;
   const mediaMimeType = typeof media.mimeType === "string" && media.mimeType.trim() ? media.mimeType.trim() : null;
-  const { pageUrls } = getLocalizedBedtimeStoryPages(row.exported_image_urls, locale, {
+  // Image exports override localized media; slideshow-only legacy cover fallbacks must not override media.ru.
+  const { pageUrls } = getLocalizedBedtimeStoryPages(row.exported_image_urls, locale, contentType === "image" ? undefined : {
     slides: row.slides,
     cover_image_url: row.cover_image_url,
   });
@@ -151,6 +154,7 @@ export function normalizeLibraryItem(
     mediaUrl,
     mediaMimeType,
     pageUrls: contentType === "slideshow" ? pageUrls : [],
+    publicationPages: Array.isArray(row.slides)?row.slides.flatMap(slide=>{if(!isRecord(slide)||!Array.isArray(slide.layers))return [];const page=slide.layers.find(isPublicPage);return page?[page]:[]}):[],
     categories,
     locale,
     publishedAt: row.publish_date || null,
